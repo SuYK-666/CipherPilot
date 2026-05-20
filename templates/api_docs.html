@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherPilot API Docs</title>
+    <style>
+        body {
+            margin: 0;
+            background: #eef2f7;
+            color: #172033;
+            font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+            line-height: 1.65;
+        }
+        .page {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 20px 44px;
+        }
+        .hero, .card {
+            background: #fff;
+            border: 1px solid #d7e2f0;
+            border-radius: 10px;
+            box-shadow: 0 10px 26px rgba(31, 59, 103, 0.08);
+        }
+        .hero {
+            padding: 24px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #ffffff 0%, #edf5ff 100%);
+        }
+        h1 {
+            margin: 0 0 6px;
+            font-size: 26px;
+        }
+        h2 {
+            margin: 0;
+            padding: 13px 16px;
+            border-bottom: 1px solid #dfe7f2;
+            background: #f7faff;
+            font-size: 16px;
+        }
+        .card {
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .body {
+            padding: 15px 16px;
+        }
+        code, pre {
+            font-family: Consolas, "Courier New", monospace;
+        }
+        pre {
+            overflow: auto;
+            margin: 0;
+            padding: 14px;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #e8f1ff;
+            font-size: 13px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #e5edf7;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            color: #244c7e;
+            background: #f6faff;
+        }
+        .tag {
+            display: inline-block;
+            margin: 2px 4px 2px 0;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #e8f3ff;
+            color: #0f4f9e;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .muted {
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <section class="hero">
+        <h1>CipherPilot API Docs</h1>
+        <p class="muted">用于 Postman、curl 或脚本直接测试后端接口。所有非法算法、非法 action、缺少字段和常见格式错误都会返回 400。</p>
+    </section>
+
+    <section class="card">
+        <h2>POST /api/crypto</h2>
+        <div class="body">
+            <p>请求体必须是 JSON 对象，且必须包含 <code>algorithm</code>、<code>action</code>、<code>data</code> 字段。<code>data</code> 允许为空字符串。</p>
+            <pre>{
+  "algorithm": "aes",
+  "action": "encrypt",
+  "data": "Hello World",
+  "key": "secret",
+  "public_key": "",
+  "private_key": "",
+  "signature": ""
+}</pre>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>支持的 algorithm / action</h2>
+        <div class="body">
+            <table>
+                <thead>
+                <tr>
+                    <th>algorithm</th>
+                    <th>action</th>
+                    <th>必填字段</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in supported_pairs %}
+                <tr>
+                    <td><code>{{ item.algorithm }}</code></td>
+                    <td><code>{{ item.action }}</code></td>
+                    <td>
+                        {% if item.required %}
+                            {% for field in item.required %}
+                                <span class="tag">{{ field }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="muted">无</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>成功响应</h2>
+        <div class="body">
+            <pre>{
+  "status": 200,
+  "message": "执行成功",
+  "data": "..."
+}</pre>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>错误响应</h2>
+        <div class="body">
+            <pre>{
+  "status": 400,
+  "message": "缺少必要参数: key",
+  "data": null
+}</pre>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>curl 示例</h2>
+        <div class="body">
+            <pre>curl -X POST http://127.0.0.1:5000/api/crypto ^
+  -H "Content-Type: application/json" ^
+  -d "{\"algorithm\":\"sha256\",\"action\":\"hash\",\"data\":\"Hello\"}"</pre>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>测试密钥接口</h2>
+        <div class="body">
+            <p><code>GET /api/generate_keys</code> 会生成 <code>rsa_1024</code>、<code>ecc_160</code>、<code>ecdsa_160</code> 三组测试密钥。</p>
+            <p><strong>对称密钥规则：</strong>{{ key_rule }}</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

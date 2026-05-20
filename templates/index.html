@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherPilot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<div class="main-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>CipherPilot</h1>
+            <p>密码算法流程驾驶台：拖动算法，观察每一步加解密细节。</p>
+        </div>
+        <div class="algorithm-list" id="algorithmList"></div>
+    </aside>
+
+    <main class="workspace-section">
+        <div class="io-panel input-panel">
+            <div class="panel-header">
+                <div>
+                    <div class="header-title">原始输入</div>
+                    <div class="header-subtitle">作为处理链第 1 步的输入</div>
+                </div>
+            </div>
+            <div class="panel-content">
+                <textarea id="inputText" class="data-textarea" placeholder="输入待处理的数据..."></textarea>
+            </div>
+        </div>
+
+        <section class="flow-panel">
+            <div class="recipe-header">
+                <div>
+                    <div class="header-title">处理链</div>
+                    <div class="header-subtitle">拖拽算法到这里，点击节点查看右侧详情</div>
+                </div>
+                <button class="recipe-reset" type="button" onclick="clearRecipe()">清空</button>
+            </div>
+            <div class="recipe-content" id="recipeContent"></div>
+            <div class="recipe-footer">
+                <div class="recipe-actions">
+                    <button class="recipe-button" type="button" onclick="executeRecipe()">执行处理链</button>
+                    <button class="secondary-button" type="button" onclick="generateTestKeys()">生成测试密钥</button>
+                    <a class="docs-link" href="/api/docs" target="_blank" rel="noreferrer">API 文档</a>
+                </div>
+                <div class="status-bar hidden" id="statusBar"></div>
+            </div>
+        </section>
+
+        <div class="io-panel output-panel">
+            <div class="panel-header">
+                <div>
+                    <div class="header-title">最终输出</div>
+                    <div class="header-subtitle">处理链最后一步的输出结果</div>
+                </div>
+                <button class="btn-copy" type="button" onclick="copyOutput()">复制</button>
+            </div>
+            <div class="panel-content">
+                <textarea id="outputText" class="data-textarea" readonly placeholder="最终输出显示在这里..."></textarea>
+            </div>
+        </div>
+    </main>
+
+    <section class="inspector-section">
+        <div class="detail-panel">
+            <div class="panel-header">
+                <div>
+                    <div class="header-title">算法详细过程</div>
+                    <div class="header-subtitle">选择某一步，查看该算法的输入、分组、轮函数、取模和输出</div>
+                </div>
+            </div>
+            <div class="detail-toolbar">
+                <div class="trace-tabs" id="traceTabs"></div>
+                <button class="small-action" type="button" onclick="selectRecipeItem(selectedStepIndex)">刷新详情</button>
+            </div>
+            <div class="detail-content" id="detailContent"></div>
+        </div>
+    </section>
+</div>
+
+<div class="key-modal hidden" id="keyModal">
+    <div class="key-modal-backdrop" onclick="closeKeyModal()"></div>
+    <div class="key-modal-card">
+        <div class="key-modal-header">
+            <div>
+                <div class="header-title">测试密钥</div>
+                <div class="header-subtitle">可复制，也可填入当前选中的算法节点</div>
+            </div>
+            <button class="recipe-reset" type="button" onclick="closeKeyModal()">关闭</button>
+        </div>
+        <div class="key-modal-content" id="keyModalContent"></div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
